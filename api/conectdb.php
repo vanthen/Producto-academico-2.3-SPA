@@ -23,12 +23,12 @@ function getDB() {
         $db_name = ltrim($dbParts['path'] ?? 'postgres', '/');
     } else {
         // 2. Parámetros individuales por variables de entorno (Vercel / local)
-        $driver  = getenv('DB_TYPE') ?: 'pgsql';
-        $db_host = getenv('DB_HOST') ?: 'localhost';
-        $db_name = getenv('DB_NAME') ?: 'postgres';
-        $db_user = getenv('DB_USER') ?: 'postgres';
-        $db_pass = getenv('DB_PASS') ?: '';
-        $db_port = getenv('DB_PORT') ?: ($driver === 'pgsql' ? 6543 : 3306);
+        $driver  = trim((string)(getenv('DB_TYPE') ?: 'pgsql'));
+        $db_host = trim((string)(getenv('DB_HOST') ?: 'localhost'));
+        $db_name = trim((string)(getenv('DB_NAME') ?: 'postgres'));
+        $db_user = trim((string)(getenv('DB_USER') ?: 'postgres'));
+        $db_pass = trim((string)(getenv('DB_PASS') ?: ''));
+        $db_port = trim((string)(getenv('DB_PORT') ?: ($driver === 'pgsql' ? 6543 : 3306)));
     }
 
     try {
