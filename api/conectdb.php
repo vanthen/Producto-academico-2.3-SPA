@@ -22,22 +22,23 @@ function getDB() {
         $db_pass = urldecode($dbParts['pass'] ?? '');
         $db_name = ltrim($dbParts['path'] ?? 'postgres', '/');
     } else {
-        // 2. Parámetros individuales por variables de entorno o valores de Supabase (Pooler IPv4)
+        // 2. Parámetros individuales por variables de entorno (Vercel / local)
         $driver  = getenv('DB_TYPE') ?: 'pgsql';
-        $db_host = getenv('DB_HOST') ?: 'aws-0-us-east-2.pooler.supabase.com';
+        $db_host = getenv('DB_HOST') ?: 'localhost';
         $db_name = getenv('DB_NAME') ?: 'postgres';
-        $db_user = getenv('DB_USER') ?: 'postgres.ppdffwlgaovdbcqtscft';
-        $db_pass = getenv('DB_PASS') ?: 'mnlnjztinR3lLnzp';
-        $db_port = getenv('DB_PORT') ?: 6543;
+        $db_user = getenv('DB_USER') ?: 'postgres';
+        $db_pass = getenv('DB_PASS') ?: '';
+        $db_port = getenv('DB_PORT') ?: ($driver === 'pgsql' ? 6543 : 3306);
     }
 
     try {
         if ($driver === 'pgsql') {
-            // Conexión para Supabase / PostgreSQL
+            // Conexión para Supabase / PostgreSQL (compatible con Transaction Pooler)
             $dsn = "pgsql:host={$db_host};port={$db_port};dbname={$db_name};sslmode=require";
             $pdo = new PDO($dsn, $db_user, $db_pass, [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                PDO::ATTR_EMULATE_PREPARES => true,
                 PDO::ATTR_TIMEOUT => 7
             ]);
         } else {
